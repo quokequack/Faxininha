@@ -1,0 +1,7 @@
+{
+  "watch": ["server/src"],
+  "ext": "ts",
+  "execMap": {
+    "ts": "tsx"
+  }
+}

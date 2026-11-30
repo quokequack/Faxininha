@@ -34,6 +34,7 @@ export const generationRequestSchema = z
 export type GenerationRequest = z.infer<typeof generationRequestSchema>;
 export interface Capabilities {
   generation: { available: boolean };
+  review: { available: boolean };
 }
 
 export interface ExerciseSummary {
@@ -55,20 +56,57 @@ export interface Exercise extends ExerciseSummary {
 }
 
 export interface Feedback {
-  mode: "fixture" | "checklist";
+  mode: "fixture" | "checklist" | "ai";
   notice: string;
   summary: string;
-  checkpoints: { title: string; description: string }[];
+  checkpoints: { title: string; description: string; status?: ReviewStatus }[];
   nextStep: string;
+  strengths?: string[];
+  findings?: ReviewFinding[];
 }
+
+export type ReviewStatus = "improved" | "partial" | "needs_work" | "uncertain";
+export const reviewStatusLabels: Record<ReviewStatus, string> = {
+  improved: "Melhorou",
+  partial: "Parcial",
+  needs_work: "Rever",
+  uncertain: "Não comprovado",
+};
+export interface ReviewFinding {
+  title: string;
+  description: string;
+  suggestion: string;
+  lineStart: number;
+  lineEnd: number;
+  excerpt: string;
+}
+export interface HintResult {
+  hints: string[];
+  total: number;
+}
+export interface ReferenceSolution {
+  filename: string;
+  code: string;
+  explanation: { title: string; description: string }[];
+  explanationKind: "changes" | "checklist";
+}
+export const hintRequestSchema = z
+  .object({ level: z.number().int().min(1).max(3) })
+  .strict();
+export const revealRequestSchema = z
+  .object({ confirm: z.literal(true) })
+  .strict();
 
 export const submissionSchema = z
   .object({
     code: z
       .string()
-      .trim()
       .min(1, "Escreva algum código antes de enviar.")
-      .max(30000, "O código deve ter até 30.000 caracteres."),
+      .max(30000, "O código deve ter até 30.000 caracteres.")
+      .refine(
+        (code) => code.trim().length > 0,
+        "Escreva algum código antes de enviar.",
+      ),
   })
   .strict();
 

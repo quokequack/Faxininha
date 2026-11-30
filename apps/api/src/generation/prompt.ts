@@ -4,7 +4,7 @@ import {
   type GenerationRequest,
 } from "../../../../packages/contracts/src/index.js";
 
-export const PROMPT_VERSION = "exercise-v1";
+export const PROMPT_VERSION = "exercise-v2";
 const focusGuidance = {
   "clean-code":
     "Use nomes vagos, duplicação e números mágicos. Evite exigir arquitetura ou novas classes.",
@@ -25,6 +25,7 @@ Os exemplos precisam corresponder às regras e ao contrato público. Explique en
 O código inicial não deve revelar a solução nem rotular os problemas em comentários. Não inclua bugs arbitrários.
 Concentre-se no princípio solicitado e adapte a complexidade ao nível. Mesmo no nível iniciante, mantenha o princípio solicitado.
 A referência deve preservar o contrato e o comportamento pretendido; aceite outras soluções, sem impor herança ou interfaces desnecessárias.
+Inclua comentários breves na referência explicando as decisões importantes. Em solutionExplanation, explique três mudanças concretas feitas na referência e o motivo de cada uma.
 Os três reviewCheckpoints são critérios de autoavaliação, nunca afirmações de que a tentativa do aluno foi analisada.
 As três hints devem ser progressivas. A primeira aponta uma pergunta; a segunda sugere uma direção; a terceira orienta uma mudança.
 Não inclua a solução completa nos campos públicos (title, description, context, requirements, examples, initialCode).

@@ -8,14 +8,14 @@ import {
   type ExerciseSummary,
   type Feedback,
 } from "../../../../packages/contracts/src/index.js";
-import { generatedContentSchema } from "./schema.js";
+import { storedGeneratedContentSchema } from "./schema.js";
 
 export const generatedRecordSchema = z
   .object({
     id: z.string().regex(/^generated-[0-9a-f-]{36}$/),
     createdAt: z.iso.datetime(),
     request: generationRequestSchema,
-    content: generatedContentSchema,
+    content: storedGeneratedContentSchema,
     metadata: z
       .object({
         model: z.string(),
@@ -147,7 +147,7 @@ export function generatedChecklist(record: GeneratedRecord): Feedback {
   return {
     mode: "checklist",
     notice:
-      "Estes critérios foram gerados por IA junto com o exercício. Sua tentativa não foi analisada nem executada. A revisão por IA será adicionada em uma próxima etapa.",
+      "Estes critérios foram gerados por IA junto com o exercício. A revisão por IA está indisponível neste ambiente. Sua tentativa não foi analisada nem executada.",
     summary:
       "Use estes critérios para revisar sua refatoração e conferir as regras do enunciado.",
     checkpoints: record.content.reviewCheckpoints,

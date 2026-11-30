@@ -60,6 +60,17 @@ export function calc(itens: { p: number; q: number }[], vip: boolean, regiao: st
   const frete = comDesconto >= 200 ? 0 : regiao === "NE" ? 15 : 25;
   return comDesconto + frete;
 }`,
+  solutionExplanation: [
+    {
+      title: "Subtotal",
+      description: "A redução calcula apenas a soma dos itens.",
+    },
+    { title: "Desconto", description: "O desconto é aplicado antes do frete." },
+    {
+      title: "Frete",
+      description: "O limite do frete é conferido após o desconto.",
+    },
+  ],
 };
 
 function responseFor(

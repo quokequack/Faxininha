@@ -2,6 +2,7 @@ import { buildApp } from "./app.js";
 import { resolve } from "node:path";
 import { generatorFromEnvironment } from "./generation/openai.js";
 import { GeneratedExerciseStore } from "./generation/store.js";
+import { reviewerFromEnvironment } from "./review/openai.js";
 
 const generatedStore = new GeneratedExerciseStore(
   resolve(
@@ -13,6 +14,7 @@ const app = buildApp({
   logger: true,
   generatedStore,
   generator: generatorFromEnvironment(),
+  reviewer: reviewerFromEnvironment(),
 });
 
 async function shutdown() {

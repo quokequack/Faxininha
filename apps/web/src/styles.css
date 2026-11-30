@@ -1097,6 +1097,233 @@ select {
     transform: translateY(0);
   }
 }
+.exercise-help {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 23px;
+}
+.help-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  padding: 19px 21px;
+}
+.help-toolbar h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 7px;
+  font-size: 16px;
+}
+.help-toolbar h2 svg {
+  color: var(--blue);
+}
+.help-toolbar p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.help-actions {
+  display: flex;
+  align-items: center;
+  gap: 19px;
+}
+.help-actions .text-button {
+  font-size: 14px;
+  color: var(--blue);
+}
+.hint-list {
+  list-style: none;
+  padding: 0 21px 5px;
+  margin: 0;
+}
+.hint-list li {
+  padding: 16px 0;
+  border-top: 1px solid var(--border);
+}
+.hint-list li > span {
+  font-size: 12px;
+  color: var(--blue);
+  font-weight: 600;
+}
+.hint-list p {
+  margin: 7px 0 0;
+  font-size: 15px;
+  line-height: 1.8;
+}
+.reference-panel {
+  border-top: 1px solid var(--border);
+  padding: 23px;
+  outline: none;
+  scroll-margin: 20px;
+}
+.reference-panel:focus-visible {
+  outline: 2px solid var(--blue);
+}
+.reference-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 19px;
+}
+.reference-heading h2 {
+  font-size: 23px;
+  margin: 7px 0 0;
+  letter-spacing: -0.5px;
+}
+.reference-panel > h3 {
+  font-size: 17px;
+  margin: 24px 0 16px;
+}
+.reference-code {
+  max-height: 420px;
+  overflow: auto;
+  margin: 20px 0;
+  padding: 19px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 5px;
+  font:
+    14px/1.8 "SFMono-Regular",
+    Consolas,
+    monospace;
+  tab-size: 2;
+}
+.reference-legacy {
+  font-size: 14px;
+  color: var(--muted);
+}
+.review-pending {
+  margin: 0;
+  padding: 0 18px 17px;
+  font-size: 13px;
+  color: var(--blue);
+  line-height: 1.8;
+}
+.review-strengths {
+  margin: 25px 0;
+}
+.review-strengths h3,
+.review-findings > h3 {
+  font-size: 17px;
+}
+.review-strengths ul {
+  list-style: none;
+  padding: 0;
+}
+.review-strengths li {
+  display: flex;
+  gap: 9px;
+  font-size: 15px;
+  margin: 11px 0;
+  line-height: 1.8;
+}
+.review-strengths li svg {
+  color: var(--blue);
+  margin-top: 6px;
+}
+.review-status {
+  display: inline-flex;
+  padding: 5px 8px;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--blue);
+  background: var(--tint);
+  border: 1px solid #dce3f5;
+  border-radius: 4px;
+}
+.review-findings {
+  margin-top: 30px;
+}
+.review-finding {
+  padding: 19px;
+  margin: 15px 0;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+}
+.review-finding > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 15px;
+}
+.review-finding h4 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 550;
+}
+.review-finding > div > span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.review-finding p {
+  font-size: 15px;
+  margin: 12px 0 0;
+}
+.review-finding strong {
+  font-weight: 550;
+}
+.review-finding pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    14px/1.8 "SFMono-Regular",
+    Consolas,
+    monospace;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+@media (max-width: 1150px) {
+  .help-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+@media (max-width: 640px) {
+  .help-toolbar {
+    padding: 18px;
+  }
+  .help-actions {
+    align-items: stretch;
+    flex-direction: column;
+    width: 100%;
+    gap: 14px;
+  }
+  .help-actions .text-button {
+    justify-content: center;
+    padding: 7px 0;
+  }
+  .help-actions .button {
+    min-height: 44px;
+  }
+  .hint-list {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+  .reference-panel {
+    padding: 18px;
+    min-width: 0;
+  }
+  .reference-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .reference-code {
+    font-size: 13px;
+    max-height: 340px;
+  }
+  .review-finding {
+    padding: 15px;
+  }
+  .review-finding > div {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
 .generation-panel {
   border: 1px solid #dce3f5;
   border-top: 3px solid var(--blue);

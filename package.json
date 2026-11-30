@@ -13,7 +13,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build --config apps/web/vite.config.ts && tsup apps/api/src/server.ts --format esm --platform node --target node24 --out-dir dist/api --clean",
     "start": "node --env-file-if-exists=.env dist/api/server.js",
-    "test": "node --import tsx --test apps/api/src/app.test.ts apps/api/src/generation/generation.test.ts",
+    "test": "node --import tsx --test apps/api/src/app.test.ts apps/api/src/generation/generation.test.ts apps/api/src/review/review.test.ts",
     "test:e2e": "playwright test"
   },
   "dependencies": {

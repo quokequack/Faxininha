@@ -24,10 +24,10 @@ import {
   Send,
   ShieldCheck,
   Sparkles,
-  X,
 } from "lucide-react";
 import {
   focusLabels,
+  reviewStatusLabels,
   type Exercise,
   type ExerciseSummary,
   type Capabilities,
@@ -35,6 +35,8 @@ import {
 } from "../../../packages/contracts/src/index";
 import { api, readDraft, writeDraft } from "./api";
 import { GenerateExercise } from "./GenerateExercise";
+import { ExerciseHelp } from "./ExerciseHelp";
+import { Modal } from "./Modal";
 
 const CodeEditor = lazy(() => import("./CodeEditor"));
 
@@ -69,7 +71,10 @@ export function App() {
       .then(setCapabilities)
       .catch(() => {
         if (!controller.signal.aborted)
-          setCapabilities({ generation: { available: false } });
+          setCapabilities({
+            generation: { available: false },
+            review: { available: false },
+          });
       });
     return () => controller.abort();
   }, [retry]);
@@ -196,7 +201,11 @@ export function App() {
                 onBack={() => navigate()}
               />
             ) : exercise?.id === selectedId ? (
-              <ExerciseWorkspace key={exercise.id} exercise={exercise} />
+              <ExerciseWorkspace
+                key={exercise.id}
+                exercise={exercise}
+                reviewAvailable={capabilities?.review?.available ?? false}
+              />
             ) : (
               <LoadingState message="Abrindo exercício…" />
             )
@@ -242,9 +251,11 @@ export function App() {
               O catálogo oferece quatro exercícios fixos e novos exercícios
               gerados por IA quando o serviço estiver disponível. A sintaxe dos
               exercícios gerados é conferida, mas o código não é executado. Os
-              roteiros orientam sua revisão; sua tentativa ainda não é analisada
-              por IA. Os exercícios gerados são guardados no servidor. Suas
-              tentativas não são armazenadas nele.
+              roteiros orientam sua revisão e, quando configurada, a IA analisa
+              a tentativa enviada. Você também pode abrir dicas progressivas e
+              consultar uma solução comentada. A revisão é feita por leitura e
+              não comprova que os testes passam. Os exercícios gerados são
+              guardados no servidor. Suas tentativas não são armazenadas nele.
             </p>
           </div>
           <button
@@ -447,7 +458,13 @@ function Catalog({
   );
 }
 
-function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
+function ExerciseWorkspace({
+  exercise,
+  reviewAvailable,
+}: {
+  exercise: Exercise;
+  reviewAvailable: boolean;
+}) {
   const [code, setCode] = useState(
     () => readDraft(exercise.id) ?? exercise.initialCode,
   );
@@ -462,6 +479,7 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
   const feedbackRef = useRef<HTMLElement>(null);
   const controllerRef = useRef<AbortController | null>(null);
   const submitLock = useRef(false);
+  const submissionIdentity = useRef<{ code: string; key: string } | null>(null);
 
   useEffect(() => {
     setStorageAvailable(writeDraft(exercise.id, code));
@@ -478,7 +496,10 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
       return;
     }
     const snapshot = code;
+    if (submissionIdentity.current?.code !== snapshot)
+      submissionIdentity.current = { code: snapshot, key: crypto.randomUUID() };
     const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort("timeout"), 90000);
     controllerRef.current = controller;
     submitLock.current = true;
     setSubmitting(true);
@@ -490,13 +511,18 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
           method: "POST",
           body: JSON.stringify({ code: snapshot }),
           signal: controller.signal,
+          headers: { "Idempotency-Key": submissionIdentity.current.key },
         },
       );
       setResult(data.submission);
       setSubmittedCode(snapshot);
       setAttemptCount((value) => value + 1);
     } catch (requestError) {
-      if (!controller.signal.aborted)
+      if (controller.signal.reason === "timeout")
+        setError(
+          "A revisão demorou mais que o esperado. Tente enviar novamente.",
+        );
+      else if (!controller.signal.aborted)
         setError(
           requestError instanceof Error
             ? requestError.message
@@ -504,7 +530,9 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
         );
     } finally {
       submitLock.current = false;
-      if (!controller.signal.aborted) setSubmitting(false);
+      clearTimeout(timeout);
+      if (!controller.signal.aborted || controller.signal.reason === "timeout")
+        setSubmitting(false);
     }
   }
 
@@ -540,6 +568,7 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
           )}
         </span>
       </div>
+      <ExerciseHelp exercise={exercise} />
       <div className="workbench">
         <section className="brief-panel" aria-labelledby="brief-title">
           <div className="panel-title">
@@ -654,12 +683,16 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
           </div>
           <div className="submit-area">
             <p>
-              Revise os critérios após enviar.
+              {reviewAvailable
+                ? "Receba uma revisão por IA da tentativa."
+                : "Revise os critérios após enviar."}
               <br />
               <strong>
-                {exercise.source === "openai"
-                  ? "Sua tentativa ainda não é analisada por IA."
-                  : "O feedback deste piloto é demonstrativo."}
+                {reviewAvailable
+                  ? "O código é enviado à OpenAI, sem execução."
+                  : exercise.source === "openai"
+                    ? "Revisão por IA indisponível neste ambiente."
+                    : "O feedback deste piloto é demonstrativo."}
               </strong>
             </p>
             <button
@@ -673,12 +706,20 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
                 <Send size={17} />
               )}
               {submitting
-                ? "Enviando…"
+                ? reviewAvailable
+                  ? "Revisando…"
+                  : "Enviando…"
                 : result
                   ? "Enviar nova tentativa"
                   : "Enviar tentativa"}
             </button>
           </div>
+          {submitting && reviewAvailable && (
+            <p className="review-pending" role="status">
+              Analisando a tentativa enviada. A revisão pode levar até um
+              minuto; você pode continuar editando.
+            </p>
+          )}
           {code.length > 30000 && (
             <p className="inline-error" role="alert">
               O código deve ter até 30.000 caracteres.
@@ -700,7 +741,11 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
         >
           <div className="feedback-heading">
             <div>
-              <span className="topic-label">ROTEIRO DE REVISÃO</span>
+              <span className="topic-label">
+                {result.feedback.mode === "ai"
+                  ? "REVISÃO POR IA"
+                  : "ROTEIRO DE REVISÃO"}
+              </span>
               <h2 id="feedback-title">Um novo olhar para o seu código</h2>
             </div>
             <span className="level-badge">
@@ -724,6 +769,19 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
             </p>
           )}
           <p className="feedback-summary">{result.feedback.summary}</p>
+          {Boolean(result.feedback.strengths?.length) && (
+            <section className="review-strengths" aria-label="Pontos positivos">
+              <h3>O que está bem encaminhado</h3>
+              <ul>
+                {result.feedback.strengths!.map((strength, index) => (
+                  <li key={index}>
+                    <Check size={15} />
+                    <span>{strength}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <div className="checkpoint-grid">
             {result.feedback.checkpoints.map((checkpoint, index) => (
               <div className="checkpoint" key={checkpoint.title}>
@@ -731,10 +789,41 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
                   {String(index + 1).padStart(2, "0")}
                 </span>
                 <h3>{checkpoint.title}</h3>
+                {checkpoint.status && (
+                  <span className="review-status">
+                    {reviewStatusLabels[checkpoint.status]}
+                  </span>
+                )}
                 <p>{checkpoint.description}</p>
               </div>
             ))}
           </div>
+          {Boolean(result.feedback.findings?.length) && (
+            <section
+              className="review-findings"
+              aria-label="Observações sobre a tentativa"
+            >
+              <h3>O que observar na tentativa</h3>
+              {result.feedback.findings!.map((finding, index) => (
+                <article className="review-finding" key={index}>
+                  <div>
+                    <h4>{finding.title}</h4>
+                    <span>
+                      Linhas {finding.lineStart}–{finding.lineEnd} do código
+                      enviado
+                    </span>
+                  </div>
+                  <p>{finding.description}</p>
+                  <pre>
+                    <code>{finding.excerpt}</code>
+                  </pre>
+                  <p>
+                    <strong>Próximo ajuste:</strong> {finding.suggestion}
+                  </p>
+                </article>
+              ))}
+            </section>
+          )}
           <div className="next-step">
             <Code2 size={21} />
             <p>
@@ -817,55 +906,6 @@ function FallbackEditor({
         onChange={(event) => onChange(event.target.value)}
       />
     </div>
-  );
-}
-
-function Modal({
-  title,
-  children,
-  onClose,
-}: {
-  title: string;
-  children: ReactNode;
-  onClose: () => void;
-}) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = "modal-title";
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    dialog?.showModal();
-    return () => dialog?.close();
-  }, []);
-  return (
-    <dialog
-      className="modal"
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        if (event.target === dialogRef.current) {
-          const box = dialogRef.current.getBoundingClientRect();
-          if (
-            event.clientX < box.left ||
-            event.clientX > box.right ||
-            event.clientY < box.top ||
-            event.clientY > box.bottom
-          )
-            onClose();
-        }
-      }}
-    >
-      <div className="modal-heading">
-        <h2 id={titleId}>{title}</h2>
-        <button className="icon-button" onClick={onClose} aria-label="Fechar">
-          <X size={20} />
-        </button>
-      </div>
-      {children}
-    </dialog>
   );
 }
 

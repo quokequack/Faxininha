@@ -14,9 +14,13 @@ export default defineConfig({
   },
   webServer: {
     command: "npm run build && npm start",
-    env: { PORT: "3334" },
+    env: {
+      PORT: "3334",
+      OPENAI_API_KEY: "",
+      GENERATED_EXERCISES_PATH: "test-results/generated-exercises.json",
+    },
     url: "http://127.0.0.1:3334/api/health",
     reuseExistingServer: false,
-    timeout: 30000,
+    timeout: 120000,
   },
 });

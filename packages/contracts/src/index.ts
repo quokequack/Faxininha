@@ -9,7 +9,32 @@ export const focusSchema = z.enum([
   "dip",
 ]);
 export type Focus = z.infer<typeof focusSchema>;
-export type Difficulty = "Iniciante" | "Intermediário";
+export const difficultySchema = z.enum(["Iniciante", "Intermediário"]);
+export type Difficulty = z.infer<typeof difficultySchema>;
+export const domainSchema = z.enum([
+  "pedidos",
+  "pagamentos",
+  "notificacoes",
+  "estoque",
+]);
+export type Domain = z.infer<typeof domainSchema>;
+export const domainLabels: Record<Domain, string> = {
+  pedidos: "Pedidos e entregas",
+  pagamentos: "Pagamentos e descontos",
+  notificacoes: "Notificações",
+  estoque: "Controle de estoque",
+};
+export const generationRequestSchema = z
+  .object({
+    focus: focusSchema,
+    difficulty: difficultySchema,
+    domain: domainSchema,
+  })
+  .strict();
+export type GenerationRequest = z.infer<typeof generationRequestSchema>;
+export interface Capabilities {
+  generation: { available: boolean };
+}
 
 export interface ExerciseSummary {
   id: string;
@@ -19,6 +44,7 @@ export interface ExerciseSummary {
   difficulty: Difficulty;
   filename: string;
   lineCount: number;
+  source: "fixture" | "openai";
 }
 
 export interface Exercise extends ExerciseSummary {
@@ -29,7 +55,7 @@ export interface Exercise extends ExerciseSummary {
 }
 
 export interface Feedback {
-  mode: "fixture";
+  mode: "fixture" | "checklist";
   notice: string;
   summary: string;
   checkpoints: { title: string; description: string }[];

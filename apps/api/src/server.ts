@@ -1,6 +1,19 @@
 import { buildApp } from "./app.js";
+import { resolve } from "node:path";
+import { generatorFromEnvironment } from "./generation/openai.js";
+import { GeneratedExerciseStore } from "./generation/store.js";
 
-const app = buildApp({ logger: true });
+const generatedStore = new GeneratedExerciseStore(
+  resolve(
+    process.env.GENERATED_EXERCISES_PATH ?? ".data/generated-exercises.json",
+  ),
+);
+await generatedStore.load();
+const app = buildApp({
+  logger: true,
+  generatedStore,
+  generator: generatorFromEnvironment(),
+});
 
 async function shutdown() {
   await app.close();

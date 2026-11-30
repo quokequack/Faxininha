@@ -4,7 +4,7 @@ import type {
   Feedback,
 } from "../../../packages/contracts/src/index.js";
 
-type ExerciseFixture = Omit<Exercise, "lineCount"> & {
+type ExerciseFixture = Omit<Exercise, "lineCount" | "source"> & {
   feedback: Omit<Feedback, "mode" | "notice">;
 };
 
@@ -301,6 +301,7 @@ export function listExercises(): ExerciseSummary[] {
       ...summary
     }) => ({
       ...summary,
+      source: "fixture",
       lineCount: initialCode.trimEnd().split("\n").length,
     }),
   );
@@ -312,6 +313,7 @@ export function findExercise(id: string): Exercise | undefined {
   const { feedback, ...exercise } = fixture;
   return {
     ...exercise,
+    source: "fixture",
     lineCount: exercise.initialCode.trimEnd().split("\n").length,
   };
 }

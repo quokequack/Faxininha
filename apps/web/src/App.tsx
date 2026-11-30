@@ -30,9 +30,11 @@ import {
   focusLabels,
   type Exercise,
   type ExerciseSummary,
+  type Capabilities,
   type SubmissionResult,
 } from "../../../packages/contracts/src/index";
 import { api, readDraft, writeDraft } from "./api";
+import { GenerateExercise } from "./GenerateExercise";
 
 const CodeEditor = lazy(() => import("./CodeEditor"));
 
@@ -59,6 +61,27 @@ export function App() {
   const [exercise, setExercise] = useState<Exercise | null>(null);
   const [exerciseError, setExerciseError] = useState("");
   const [aboutOpen, setAboutOpen] = useState(false);
+  const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    api<Capabilities>("/capabilities", { signal: controller.signal })
+      .then(setCapabilities)
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setCapabilities({ generation: { available: false } });
+      });
+    return () => controller.abort();
+  }, [retry]);
+
+  function onGenerated(created: Exercise) {
+    setExercises((current) => [
+      created,
+      ...current.filter((item) => item.id !== created.id),
+    ]);
+    setExercise(created);
+    navigate(created.id);
+  }
 
   useEffect(() => {
     const handler = () => setSelectedId(getExerciseId());
@@ -150,8 +173,9 @@ export function App() {
         <div className="sidebar-bottom">
           <span className="pilot-badge">PRIMEIRO PILOTO</span>
           <p>
-            Exercícios e feedbacks fixos.
-            <br />A integração com IA vem depois.
+            Exercícios fixos e geração por IA.
+            <br />
+            Pratique com critérios de revisão.
           </p>
         </div>
       </aside>
@@ -182,7 +206,11 @@ export function App() {
               onRetry={() => setRetry((value) => value + 1)}
             />
           ) : exercises.length ? (
-            <Catalog exercises={exercises} />
+            <Catalog
+              exercises={exercises}
+              capabilities={capabilities}
+              onGenerated={onGenerated}
+            />
           ) : (
             <LoadingState message="Carregando exercícios…" />
           )}
@@ -211,9 +239,12 @@ export function App() {
           <div className="notice">
             <Info size={18} />
             <p>
-              Este piloto usa quatro exercícios e feedbacks fixos. O código não
-              é executado nem analisado por IA. Tentativas e feedbacks não são
-              armazenados no servidor.
+              O catálogo oferece quatro exercícios fixos e novos exercícios
+              gerados por IA quando o serviço estiver disponível. A sintaxe dos
+              exercícios gerados é conferida, mas o código não é executado. Os
+              roteiros orientam sua revisão; sua tentativa ainda não é analisada
+              por IA. Os exercícios gerados são guardados no servidor. Suas
+              tentativas não são armazenadas nele.
             </p>
           </div>
           <button
@@ -228,7 +259,15 @@ export function App() {
   );
 }
 
-function Catalog({ exercises }: { exercises: ExerciseSummary[] }) {
+function Catalog({
+  exercises,
+  capabilities,
+  onGenerated,
+}: {
+  exercises: ExerciseSummary[];
+  capabilities: Capabilities | null;
+  onGenerated: (exercise: Exercise) => void;
+}) {
   const [category, setCategory] = useState("all");
   const [difficulty, setDifficulty] = useState("all");
   const [query, setQuery] = useState("");
@@ -282,6 +321,7 @@ function Catalog({ exercises }: { exercises: ExerciseSummary[] }) {
           <span>Revise sua abordagem</span>
         </div>
       </div>
+      <GenerateExercise capabilities={capabilities} onCreated={onGenerated} />
       <section aria-labelledby="catalog-title">
         <div className="section-heading">
           <div>
@@ -345,7 +385,12 @@ function Catalog({ exercises }: { exercises: ExerciseSummary[] }) {
                     <Braces size={23} strokeWidth={1.6} />
                   )}
                 </span>
-                <span className="level-badge">{exercise.difficulty}</span>
+                <div className="card-badges">
+                  {exercise.source === "openai" && (
+                    <span className="ai-badge">IA</span>
+                  )}
+                  <span className="level-badge">{exercise.difficulty}</span>
+                </div>
               </div>
               <span className="topic-label">
                 {exercise.focus === "clean-code"
@@ -484,7 +529,15 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
           </p>
         </div>
         <span className="fixture-label">
-          <Info size={15} /> Exercício fixo
+          {exercise.source === "openai" ? (
+            <>
+              <Sparkles size={15} /> Gerado por IA · sintaxe conferida
+            </>
+          ) : (
+            <>
+              <Info size={15} /> Exercício fixo
+            </>
+          )}
         </span>
       </div>
       <div className="workbench">
@@ -603,7 +656,11 @@ function ExerciseWorkspace({ exercise }: { exercise: Exercise }) {
             <p>
               Revise os critérios após enviar.
               <br />
-              <strong>O feedback deste piloto é demonstrativo.</strong>
+              <strong>
+                {exercise.source === "openai"
+                  ? "Sua tentativa ainda não é analisada por IA."
+                  : "O feedback deste piloto é demonstrativo."}
+              </strong>
             </p>
             <button
               className="button primary"

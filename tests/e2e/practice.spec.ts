@@ -9,7 +9,9 @@ test("catalog filters and search show the actual exercises", async ({
   await expect(page.locator(".exercise-card")).toHaveCount(1);
   await page.getByRole("button", { name: "SOLID", exact: true }).click();
   await expect(page.locator(".exercise-card")).toHaveCount(3);
-  await page.getByRole("combobox").selectOption("Iniciante");
+  await page
+    .getByRole("combobox", { name: "Nível", exact: true })
+    .selectOption("Iniciante");
   await expect(
     page.getByRole("heading", { name: "Nenhum exercício encontrado" }),
   ).toBeVisible();

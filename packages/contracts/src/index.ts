@@ -116,6 +116,70 @@ export interface SubmissionResult {
   submittedAt: string;
   unchanged: boolean;
   feedback: Feedback;
+  attemptNumber?: number;
+}
+
+export type SubmissionStatus =
+  "pending" | "completed" | "failed" | "interrupted";
+export const submissionStatusLabels: Record<SubmissionStatus, string> = {
+  pending: "Em processamento",
+  completed: "Concluída",
+  failed: "Falhou",
+  interrupted: "Interrompida",
+};
+export interface SubmissionSummary {
+  id: string;
+  exerciseId: string;
+  exerciseTitle: string;
+  focus: Focus;
+  attemptNumber: number;
+  createdAt: string;
+  updatedAt: string;
+  status: SubmissionStatus;
+  feedbackMode: Feedback["mode"] | null;
+  errorMessage: string | null;
+}
+export interface SavedSubmission extends SubmissionSummary {
+  code: string;
+  exercise: Exercise;
+  result: SubmissionResult | null;
+  requests: number;
+  metadata: {
+    model: string;
+    promptVersion: string;
+    inputTokens: number;
+    outputTokens: number;
+    attempts: number;
+  } | null;
+}
+export interface SubmissionPage {
+  submissions: SubmissionSummary[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+export const historyQuerySchema = z
+  .object({
+    exerciseId: z.string().min(1).max(100).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+    offset: z.coerce.number().int().min(0).max(100000).default(0),
+  })
+  .strict();
+export interface DailyUsage {
+  day: string;
+  resetsAt: string;
+  generation: {
+    used: number;
+    limit: number;
+    inputTokens: number;
+    outputTokens: number;
+  };
+  review: {
+    used: number;
+    limit: number;
+    inputTokens: number;
+    outputTokens: number;
+  };
 }
 
 export const focusLabels: Record<Focus, string> = {

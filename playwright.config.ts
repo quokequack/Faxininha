@@ -1,4 +1,6 @@
 import { defineConfig } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+import { resolve } from "node:path";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -18,6 +20,12 @@ export default defineConfig({
       PORT: "3334",
       OPENAI_API_KEY: "",
       GENERATED_EXERCISES_PATH: "test-results/generated-exercises.json",
+      DATABASE_PATH: resolve(
+        "node_modules/.cache/faxininha",
+        `e2e-${randomUUID()}.sqlite`,
+      ),
+      DAILY_GENERATION_LIMIT: "20",
+      DAILY_REVIEW_LIMIT: "20",
     },
     url: "http://127.0.0.1:3334/api/health",
     reuseExistingServer: false,

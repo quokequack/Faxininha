@@ -28,6 +28,12 @@ export const generatedRecordSchema = z
   })
   .strict();
 export type GeneratedRecord = z.infer<typeof generatedRecordSchema>;
+export interface GeneratedExercises {
+  readonly size: number;
+  find(id: string): GeneratedRecord | undefined;
+  list(): ExerciseSummary[];
+  save(record: GeneratedRecord): Promise<void>;
+}
 export const MAX_GENERATED_EXERCISES = 200;
 const fileSchema = z
   .object({
@@ -62,6 +68,9 @@ export class GeneratedExerciseStore {
 
   get size() {
     return this.records.size;
+  }
+  all(): GeneratedRecord[] {
+    return [...this.records.values()];
   }
   find(id: string) {
     return this.records.get(id);
@@ -102,7 +111,7 @@ export class GeneratedExerciseStore {
   }
 }
 
-function toSummary(exercise: Exercise): ExerciseSummary {
+export function toSummary(exercise: Exercise): ExerciseSummary {
   const {
     id,
     title,

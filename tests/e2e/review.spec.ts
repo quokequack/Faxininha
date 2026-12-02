@@ -32,15 +32,15 @@ test("hints progress one at a time and reference is fetched only after confirmat
     page.getByRole("list", { name: "Dicas reveladas" }).locator("li"),
   ).toHaveCount(1);
   await page.unroute("**/api/exercises/order-total/hints");
-  await page.getByRole("button", { name: "Pedir dica 2 de 3" }).click();
+  await page.getByRole("button", { name: "Tentar dica 2 de novo" }).click();
   await page.reload();
   await expect(
     page.getByRole("list", { name: "Dicas reveladas" }).locator("li"),
   ).toHaveCount(2);
   await page.getByRole("button", { name: "Pedir dica 3 de 3" }).click();
   await expect(
-    page.getByRole("button", { name: "Todas as dicas abertas" }),
-  ).toBeDisabled();
+    page.getByText("Todas as dicas abertas", { exact: true }),
+  ).toBeVisible();
   expect(reveals).toBe(0);
   await page
     .getByRole("button", { name: "Ver solução de referência", exact: true })
@@ -53,11 +53,11 @@ test("hints progress one at a time and reference is fetched only after confirmat
   await page
     .getByRole("button", { name: "Consultar solução", exact: true })
     .click();
-  await expect(page.locator(".reference-code")).toContainText(
+  await expect(page.locator(".fx-reference .fx-code")).toContainText(
     "calcularSubtotal",
   );
   await expect(
-    page.getByRole("heading", { name: "As decisões desta referência" }),
+    page.getByRole("heading", { name: "Decisões desta refatoração" }),
   ).toBeVisible();
   expect(reveals).toBe(1);
   expect(
@@ -154,25 +154,27 @@ test("AI review displays findings for the submitted snapshot and preserves editi
   );
   await page.goto("/#/exercises/order-total");
   await expect(
-    page.getByText("O código é enviado à OpenAI, sem execução."),
+    page.getByText("Ao enviar, o código vai para revisão por IA", {
+      exact: false,
+    }),
   ).toBeVisible();
   await expect(page.locator(".monaco-editor")).toBeVisible();
   await page
     .getByRole("button", { name: "Enviar tentativa", exact: true })
     .click();
-  await expect(page.getByText("REVISÃO POR IA", { exact: true })).toBeVisible();
+  await expect(page.getByText("Revisão por IA", { exact: true })).toBeVisible();
   await expect(page.getByText("Não comprovado", { exact: true })).toBeVisible();
   await expect(
     page.getByRole("region", { name: "Pontos positivos" }),
   ).toContainText("O formato dos itens");
   await expect(
     page.getByRole("region", { name: "Observações sobre a tentativa" }),
-  ).toContainText("Linhas 1–1 do código enviado");
+  ).toContainText("linha 1 do código enviado");
   await page.locator(".monaco-editor .view-lines").click();
   await page.keyboard.press("ControlOrMeta+A");
   await page.keyboard.insertText("export const subtotal = 200;\n");
   await expect(
-    page.getByText("O código mudou desde o último envio.", { exact: false }),
+    page.getByText("Você editou o código depois do envio.", { exact: false }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Enviar nova tentativa" }).click();
   await expect(
@@ -180,7 +182,7 @@ test("AI review displays findings for the submitted snapshot and preserves editi
   ).toContainText("Seu rascunho continua no editor");
   await expect(page.locator(".view-lines")).toContainText("subtotal");
   await expect(
-    page.getByRole("heading", { name: "Um novo olhar para o seu código" }),
+    page.getByRole("heading", { name: /Feedback da tentativa #/ }),
   ).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 1050 });
   await page.evaluate(() => window.scrollTo(0, 0));

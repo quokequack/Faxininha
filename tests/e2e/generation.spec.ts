@@ -5,15 +5,13 @@ test("unconfigured generation leaves the fixture catalog usable", async ({
 }) => {
   await page.goto("/");
   const form = page.getByRole("region", {
-    name: "Um exercício para o que você quer praticar",
+    name: "Gerar um exercício novo",
   });
   await expect(
     form.getByRole("button", { name: "Gerar exercício", exact: true }),
   ).toBeDisabled();
-  await expect(form.getByRole("status")).toContainText(
-    "não está disponível neste ambiente",
-  );
-  await expect(page.locator(".exercise-card")).toHaveCount(4);
+  await expect(form).toContainText("não está disponível nesta instalação");
+  await expect(page.locator(".fx-exercise")).toHaveCount(4);
 });
 
 test("generation preserves choices on failure and opens the exercise on retry", async ({
@@ -98,7 +96,7 @@ test("generation preserves choices on failure and opens the exercise on retry", 
   );
   await page.goto("/");
   const form = page.getByRole("region", {
-    name: "Um exercício para o que você quer praticar",
+    name: "Gerar um exercício novo",
   });
   await expect(
     form.getByRole("button", { name: "Gerar exercício", exact: true }),
@@ -108,10 +106,10 @@ test("generation preserves choices on failure and opens the exercise on retry", 
     .selectOption("isp");
   await form
     .getByRole("combobox", { name: "Dificuldade", exact: true })
-    .selectOption("Intermediário");
+    .selectOption("intermediate");
   await form
     .getByRole("combobox", { name: "Contexto", exact: true })
-    .selectOption("notificacoes");
+    .selectOption("notifications");
   await form
     .getByRole("button", { name: "Gerar exercício", exact: true })
     .click();
@@ -122,13 +120,13 @@ test("generation preserves choices on failure and opens the exercise on retry", 
     form.getByRole("combobox", { name: "Assunto", exact: true }),
   ).toHaveValue("isp");
   await form
-    .getByRole("button", { name: "Gerar exercício", exact: true })
+    .getByRole("button", { name: "Tentar novamente", exact: true })
     .click();
   await expect(
     page.getByRole("heading", { name: generated.title }),
   ).toBeVisible();
   await expect(
-    page.getByText("Gerado por IA · sintaxe conferida"),
+    page.getByText("Sintaxe conferida · comportamento não comprovado"),
   ).toBeVisible();
   await expect(page.locator(".monaco-editor")).toBeVisible();
   await page
@@ -144,8 +142,10 @@ test("generation preserves choices on failure and opens the exercise on retry", 
   expect(keys[0]).toBe(keys[1]);
   expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
   await page.getByRole("link", { name: "Todos os exercícios" }).click();
-  await expect(page.locator(".exercise-card")).toHaveCount(5);
-  await expect(page.locator(".ai-badge")).toHaveText("IA");
+  await expect(page.locator(".fx-exercise")).toHaveCount(5);
+  await expect(
+    page.locator(".fx-exercise").getByText("Gerado por IA", { exact: true }),
+  ).toHaveText("Gerado por IA");
   await page.screenshot({
     path: "test-results/generation-desktop.png",
     fullPage: true,
@@ -177,7 +177,7 @@ test("mobile generation fits and prevents duplicate submission while waiting", a
   });
   await page.goto("/");
   const form = page.getByRole("region", {
-    name: "Um exercício para o que você quer praticar",
+    name: "Gerar um exercício novo",
   });
   const button = form.getByRole("button", {
     name: "Gerar exercício",
@@ -204,5 +204,7 @@ test("mobile generation fits and prevents duplicate submission while waiting", a
   });
   release();
   await expect(form.getByRole("alert")).toContainText("Serviço indisponível");
-  await expect(button).toBeEnabled();
+  await expect(
+    form.getByRole("button", { name: "Tentar novamente", exact: true }),
+  ).toBeEnabled();
 });

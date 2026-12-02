@@ -1,0 +1,98 @@
+/* Faxininha — design tokens (gerados a partir do canvas de design) */
+:root {
+  /* Superfícies */
+  --fx-color-bg: #ececec;
+  --fx-color-surface: #ffffff;
+  --fx-color-surface-muted: #f3f3f3;
+  --fx-color-track: #f1f1f1;
+  --fx-color-field: #f7f7f7;
+  --fx-color-border: #e6e6e6;
+  --fx-color-border-strong: #d4d4d4;
+
+  /* Texto */
+  --fx-color-ink: #111111;
+  --fx-color-text: #262626;
+  --fx-color-text-secondary: #3f3f3f;
+  --fx-color-text-muted: #666666;
+  --fx-color-text-disabled: #6b6b6b;
+
+  /* Inverso (cartões pretos) */
+  --fx-color-inverse: #111111;
+  --fx-color-inverse-raised: #242424;
+  --fx-color-inverse-border: #3a3a3a;
+  --fx-color-inverse-text: #ffffff;
+  --fx-color-inverse-text-secondary: #d6d6d6;
+  --fx-color-inverse-text-muted: #bdbdbd;
+
+  /* Ação */
+  --fx-color-primary: #111111;
+  --fx-color-primary-hover: #000000;
+  --fx-color-on-primary: #ffffff;
+  --fx-color-danger: #a3261c;
+  --fx-color-focus: #2563eb;
+
+  /* Estados (sempre com ícone + texto) */
+  --fx-status-good-bg: #e3efe9;
+  --fx-status-good-fg: #15513e;
+  --fx-status-warn-bg: #fbefd3;
+  --fx-status-warn-fg: #6b4500;
+  --fx-status-danger-bg: #fbe6e3;
+  --fx-status-danger-fg: #8e2118;
+  --fx-status-info-bg: #e7ebf0;
+  --fx-status-info-fg: #2c3a4b;
+
+  /* Código */
+  --fx-code-bg: #161616;
+  --fx-code-border: #2a2a2a;
+  --fx-code-line-active: #262626;
+  --fx-code-gutter: #8a8a8a;
+  --fx-code-text: #e8e8e8;
+  --fx-code-keyword: #ffffff;
+  --fx-code-string: #9fdcb8;
+  --fx-code-number: #f5a37f;
+  --fx-code-type: #8cc8ff;
+  --fx-code-constant: #f0b8e0;
+  --fx-code-comment: #8a8a8a;
+
+  /* Tipografia */
+  --fx-font-sans: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fx-font-mono:
+    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --fx-text-xs: 12px;
+  --fx-text-sm: 13px;
+  --fx-text-md: 14px;
+  --fx-text-base: 15px;
+  --fx-text-lg: 16px;
+  --fx-text-xl: 20px;
+  --fx-text-2xl: 26px;
+  --fx-text-3xl: 40px;
+  --fx-text-display: 62px;
+  --fx-weight-regular: 400;
+  --fx-weight-medium: 500;
+  --fx-weight-semibold: 600;
+  --fx-weight-heading: 800;
+  --fx-tracking-heading: -0.03em;
+  --fx-tracking-display: -0.045em;
+  --fx-leading-body: 1.55;
+
+  /* Forma e espaço */
+  --fx-radius-sm: 12px;
+  --fx-radius-md: 18px;
+  --fx-radius-lg: 24px;
+  --fx-radius-xl: 28px;
+  --fx-radius-pill: 999px;
+  --fx-space-1: 4px;
+  --fx-space-2: 8px;
+  --fx-space-3: 12px;
+  --fx-space-4: 16px;
+  --fx-space-5: 20px;
+  --fx-space-6: 24px;
+  --fx-space-8: 32px;
+  --fx-space-10: 40px;
+  --fx-control-sm: 36px;
+  --fx-control-md: 44px;
+  --fx-control-lg: 48px;
+  --fx-shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.3);
+  --fx-backdrop: rgba(17, 17, 17, 0.45);
+  --fx-sidebar-width: 240px;
+}

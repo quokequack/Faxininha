@@ -1,3 +1,12 @@
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+    readonly submissionId?: string,
+  ) {
+    super(message);
+  }
+}
 export async function api<T>(
   path: string,
   options: RequestInit = {},
@@ -8,9 +17,11 @@ export async function api<T>(
   });
   const data = await response.json().catch(() => null);
   if (!response.ok)
-    throw new Error(
+    throw new ApiError(
       data?.message ??
         "Não foi possível concluir a solicitação. Tente novamente.",
+      response.status,
+      typeof data?.submissionId === "string" ? data.submissionId : undefined,
     );
   return data as T;
 }

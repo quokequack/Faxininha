@@ -4,22 +4,21 @@ test("catalog filters and search show the actual exercises", async ({
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator(".exercise-card")).toHaveCount(4);
+  await expect(page.locator(".fx-exercise")).toHaveCount(4);
   await page.getByRole("button", { name: "Código limpo", exact: true }).click();
-  await expect(page.locator(".exercise-card")).toHaveCount(1);
+  await expect(page.locator(".fx-exercise")).toHaveCount(1);
   await page.getByRole("button", { name: "SOLID", exact: true }).click();
-  await expect(page.locator(".exercise-card")).toHaveCount(3);
+  await expect(page.locator(".fx-exercise")).toHaveCount(3);
   await page
-    .getByRole("combobox", { name: "Nível", exact: true })
-    .selectOption("Iniciante");
+    .getByRole("search")
+    .getByRole("combobox", { name: "Dificuldade", exact: true })
+    .selectOption("beginner");
   await expect(
     page.getByRole("heading", { name: "Nenhum exercício encontrado" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Limpar filtros" }).click();
-  await page
-    .getByRole("textbox", { name: "Buscar exercícios" })
-    .fill("notificar");
-  await expect(page.locator(".exercise-card")).toHaveCount(1);
+  await page.getByRole("searchbox", { name: "Buscar" }).fill("notificar");
+  await expect(page.locator(".fx-exercise")).toHaveCount(1);
 });
 
 test("student edits, submits and recovers their draft after reload", async ({
@@ -36,7 +35,7 @@ test("student edits, submits and recovers their draft after reload", async ({
     .getByRole("button", { name: "Enviar tentativa", exact: true })
     .click();
   await expect(
-    page.getByText("Você enviou o código original sem alterações.", {
+    page.getByText("O código enviado é igual ao original.", {
       exact: false,
     }),
   ).toBeVisible();
@@ -49,8 +48,19 @@ test("student edits, submits and recovers their draft after reload", async ({
       page.evaluate(() => localStorage.getItem("faxininha:draft:order-total")),
     )
     .toBe(code);
+  const savedResponse = page.waitForResponse(
+    (response) =>
+      response.url().endsWith("/api/exercises/order-total/submissions") &&
+      response.request().method() === "POST",
+  );
   await page.getByRole("button", { name: "Enviar nova tentativa" }).click();
-  await expect(page.getByText("Tentativa 2 nesta visita")).toBeVisible();
+  const saved = await (await savedResponse).json();
+  await expect(
+    page.getByRole("heading", {
+      name: `Feedback da tentativa #${saved.submission.attemptNumber}`,
+      exact: true,
+    }),
+  ).toBeVisible();
   await page.setViewportSize({ width: 1440, height: 1050 });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
@@ -64,13 +74,15 @@ test("student edits, submits and recovers their draft after reload", async ({
     }),
   ).toBeVisible();
   await expect(
-    page.getByText("Você enviou o código original sem alterações.", {
+    page.getByText("O código enviado é igual ao original.", {
       exact: false,
     }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Original", exact: true }).click();
   await expect(
-    page.getByText("Somente leitura", { exact: true }),
+    page.getByText("Somente leitura · seu rascunho está preservado", {
+      exact: true,
+    }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Seu código", exact: true }).click();
   await expect
@@ -146,14 +158,14 @@ test("failed submission preserves the draft and can be retried", async ({
     .getByRole("button", { name: "Enviar tentativa", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Um novo olhar para o seu código" }),
+    page.getByRole("heading", { name: /Feedback da tentativa #/ }),
   ).toBeVisible();
 });
 
 test("mobile catalog and workspace fit the viewport", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(page.locator(".exercise-card")).toHaveCount(4);
+  await expect(page.locator(".fx-exercise")).toHaveCount(4);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -176,7 +188,7 @@ test("mobile catalog and workspace fit the viewport", async ({ page }) => {
     .getByRole("button", { name: "Enviar tentativa", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Um novo olhar para o seu código" }),
+    page.getByRole("heading", { name: /Feedback da tentativa #/ }),
   ).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
@@ -193,14 +205,14 @@ test("unknown exercises offer a way back and the pilot dialog closes with Escape
   await expect(page.getByRole("alert")).toContainText(
     "Exercício não encontrado.",
   );
-  await page.getByRole("button", { name: "Voltar aos exercícios" }).click();
-  await expect(page.locator(".exercise-card")).toHaveCount(4);
+  await page.getByRole("link", { name: "Voltar aos exercícios" }).click();
+  await expect(page.locator(".fx-exercise")).toHaveCount(4);
   await page.setViewportSize({ width: 1440, height: 1050 });
   await page.screenshot({
     path: "test-results/catalog-desktop.png",
     fullPage: true,
   });
-  await page.getByRole("button", { name: "Sobre o piloto" }).click();
+  await page.getByRole("button", { name: "Como funciona" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);

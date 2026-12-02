@@ -2,6 +2,7 @@ import Editor, { loader } from "@monaco-editor/react";
 import * as monaco from "monaco-editor";
 import editorWorker from "monaco-editor/editor/editor.worker.js?worker";
 import tsWorker from "monaco-editor/language/typescript/ts.worker.js?worker";
+import { font, monacoTheme } from "./ui/tokens/tokens";
 
 Object.assign(self, {
   MonacoEnvironment: {
@@ -13,6 +14,7 @@ Object.assign(self, {
   },
 });
 loader.config({ monaco });
+monaco.editor.defineTheme("faxininha", monacoTheme);
 
 export default function CodeEditor({
   code,
@@ -29,6 +31,7 @@ export default function CodeEditor({
     <Editor
       height="100%"
       language="typescript"
+      theme="faxininha"
       path={`${readOnly ? "original" : "draft"}/${filename}`}
       value={code}
       onChange={(value) => {
@@ -42,7 +45,7 @@ export default function CodeEditor({
           : "Editor da sua refatoração",
         fontSize: 14,
         lineHeight: 24,
-        fontFamily: '"SFMono-Regular", Consolas, "Liberation Mono", monospace',
+        fontFamily: font.mono,
         minimap: { enabled: false },
         scrollBeyondLastLine: false,
         padding: { top: 20, bottom: 20 },
